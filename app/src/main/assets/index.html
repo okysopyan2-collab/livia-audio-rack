@@ -3,622 +3,849 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OLIVIA RACK MIXER PRO - API 28</title>
+  <title>LIVIA DSP CONSOLE - 30 BAND L/R</title>
   <style>
     :root {
-      --bg-rack: #121418;
+      --bg: #0b0d10;
+      --chassis: #15181e;
       --panel: #1b1f26;
-      --panel-dark: #101317;
-      --border: #2e3440;
-      --accent: #00e5ff;
-      --led-green: #22c55e;
-      --led-yellow: #eab308;
-      --led-red: #ef4444;
-      --text: #e5e7eb;
+      --panel-dark: #101216;
+      --border: #2c323d;
+      --red-glow: #ef4444;
+      --cyan: #22d3ee;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --text: #f3f4f6;
       --muted: #9ca3af;
     }
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: var(--bg-rack);
+      background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
-      padding: 10px;
+      padding: 6px;
     }
-    .rack-chassis {
-      max-width: 960px;
+    .console-wrap {
+      max-width: 1100px;
       margin: 0 auto;
-      background: linear-gradient(180deg, #222730 0%, #15181e 100%);
-      border: 2px solid #374151;
+      background: linear-gradient(180deg, #1f242d 0%, #111419 100%);
+      border: 1.5px solid #374151;
       border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+      padding: 8px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.8);
     }
-    .rack-header {
+
+    /* Top Header */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .brand {
-      font-weight: 800;
-      letter-spacing: 1px;
-      font-size: 15px;
-      color: var(--accent);
-    }
-    .brand span { color: var(--muted); font-weight: 500; font-size: 11px; margin-left: 6px; }
-    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    button {
-      background: #272d38;
-      color: var(--text);
-      border: 1px solid #3f4859;
-      border-radius: 6px;
+      background: #12151a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.97); }
-    button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    button.danger { background: #7f1d1d; border-color: #ef4444; }
-
-    /* Media Deck Section */
-    .media-decks {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 680px) { .media-decks { grid-template-columns: 1fr; } }
-    .deck-card {
-      background: var(--panel-dark);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .deck-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
-    input[type="text"] {
-      flex: 1;
-      min-width: 140px;
-      background: #1b2028;
-      border: 1px solid #374151;
-      color: #fff;
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-    video, audio { width: 100%; border-radius: 6px; background: #000; margin-top: 6px; max-height: 150px; }
-    iframe { width: 100%; height: 150px; border: none; border-radius: 6px; background: #000; margin-top: 6px; }
-
-    /* Mixer Console */
-    .mixer-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .channel-strip {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .channel-strip.master {
-      background: linear-gradient(180deg, #242936 0%, #171b24 100%);
-      border-color: #0284c7;
-    }
-    .ch-label { font-size: 11px; font-weight: 700; margin-bottom: 4px; text-align: center; }
-    .db-readout {
+    .title-block { display: flex; align-items: center; gap: 10px; }
+    .sub-tag { font-size: 9px; color: var(--muted); letter-spacing: 1px; display: block; }
+    .main-title { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
+    .mini-spec { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
+    .mini-spec span { width: 3px; background: var(--cyan); border-radius: 1px; height: 6px; transition: height 0.08s; }
+    .status-lcd {
+      background: #090b0d;
+      border: 1px solid #3f2222;
+      border-radius: 6px;
+      padding: 4px 10px;
+      color: #f87171;
       font-family: monospace;
       font-size: 11px;
-      background: #0b0d10;
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: var(--accent);
-      margin-bottom: 8px;
+      font-weight: 700;
     }
-    .fader-area {
+    .dsp-power-btn {
+      background: #14261c;
+      border: 1.5px solid #22c55e;
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      height: 185px;
-      width: 100%;
-    }
-    .vu-bar {
-      width: 10px;
-      height: 165px;
-      background: #0b0d10;
-      border: 1px solid #2d333f;
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column-reverse;
-      padding: 2px;
-      gap: 2px;
-    }
-    .vu-seg { flex: 1; border-radius: 1px; background: #1f2937; transition: background 0.06s; }
-    .vu-seg.on-green { background: var(--led-green); box-shadow: 0 0 4px var(--led-green); }
-    .vu-seg.on-yellow { background: var(--led-yellow); box-shadow: 0 0 4px var(--led-yellow); }
-    .vu-seg.on-red { background: var(--led-red); box-shadow: 0 0 5px var(--led-red); }
-
-    /* Vertical Slider with White Indicator Strip */
-    .fader-wrap {
-      position: relative;
-      width: 36px;
-      height: 170px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    input[type="range"].v-fader {
-      -webkit-appearance: none;
-      width: 165px;
-      height: 28px;
-      background: transparent;
-      transform: rotate(-90deg);
+      gap: 6px;
       cursor: pointer;
     }
-    input[type="range"].v-fader::-webkit-slider-runnable-track {
-      height: 6px;
-      background: #090b0e;
-      border: 1px solid #374151;
-      border-radius: 3px;
-    }
-    input[type="range"].v-fader::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 22px;
-      height: 30px;
-      margin-top: -13px;
-      border-radius: 3px;
-      background: linear-gradient(90deg, #374151 0%, #6b7280 44%, #ffffff 47%, #ffffff 53%, #6b7280 56%, #374151 100%);
-      border: 1px solid #9ca3af;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.8);
-    }
+    .dsp-power-btn.off { background: #1f242d; border-color: #4b5563; color: #9ca3af; }
+    .led-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .dsp-power-btn.off .led-dot { background: #4b5563; box-shadow: none; }
 
-    /* DSP EQ & Limiter Rack */
-    .dsp-rack {
-      margin-top: 12px;
-      background: var(--panel-dark);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0;
+      overflow-x: auto;
+      padding-bottom: 2px;
     }
-    .dsp-title {
+    .mode-btn {
+      background: linear-gradient(180deg, #262b35 0%, #171a21 100%);
+      border: 1px solid #374151;
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 7px 12px;
       font-size: 11px;
       font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-btn.active {
+      border-color: var(--red-glow);
+      color: #fca5a5;
+      box-shadow: inset 0 0 8px rgba(239,68,68,0.35);
+    }
+
+    /* EQ Sub-toolbar */
+    .eq-toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .eq-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      background: #13161c;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
       gap: 6px;
     }
-    .eq-band {
-      background: #171b22;
-      border: 1px solid #2b313d;
-      border-radius: 6px;
+    .pill-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pill-btn {
+      background: #1f242d;
+      border: 1px solid #374151;
+      color: #9ca3af;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: #2b1619;
+      border-color: var(--red-glow);
+      color: #fca5a5;
+    }
+    .link-btn {
+      background: #132a22;
+      border: 1px solid #22c55e;
+      color: #86efac;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .link-btn.unlinked { background: #1f242d; border-color: #4b5563; color: #9ca3af; }
+
+    /* Main Console Body: L VOL | 30-BAND L & R | R VOL */
+    .eq-console-body {
+      display: grid;
+      grid-template-columns: 64px 1fr 64px;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .side-vol-panel {
+      background: linear-gradient(180deg, #232832 0%, #15181f 100%);
+      border: 1px solid #374151;
+      border-radius: 8px;
       padding: 6px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 10px;
-    }
-    .eq-band input[type="range"] { width: 100%; margin: 6px 0; }
-    .status-bar {
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      display: flex;
       justify-content: space-between;
     }
+    .vol-title { font-size: 11px; font-weight: 800; color: #fff; text-align: center; }
+    .vol-sub { font-size: 8px; color: var(--muted); }
+    .vol-fader-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 230px;
+      width: 100%;
+    }
+    .side-vu {
+      width: 8px;
+      height: 210px;
+      background: #090b0e;
+      border: 1px solid #2d333f;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column-reverse;
+      padding: 1px;
+      gap: 1.5px;
+    }
+    .vu-seg { flex: 1; background: #1f2937; border-radius: 1px; }
+    .vu-seg.g { background: var(--green); }
+    .vu-seg.y { background: var(--yellow); }
+    .vu-seg.r { background: var(--red-glow); }
+
+    .vol-slider-wrap { width: 32px; height: 215px; display: flex; align-items: center; justify-content: center; }
+    input[type="range"].master-fader {
+      -webkit-appearance: none;
+      width: 210px;
+      height: 26px;
+      background: transparent;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+    input[type="range"].master-fader::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #07090c;
+      border: 1px solid #374151;
+      border-radius: 3px;
+    }
+    input[type="range"].master-fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 30px;
+      margin-top: -13px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #374151 0%, #6b7280 43%, #ffffff 47%, #ffffff 53%, #6b7280 57%, #374151 100%);
+      border: 1px solid #d1d5db;
+    }
+    .vol-readout {
+      background: #090b0e;
+      border: 1px solid #2d333f;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-family: monospace;
+      font-size: 10px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* Center Dual 30-Band Rows */
+    .eq-rows-container {
+      background: #101318;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .eq-channel-row {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 4px;
+      background: #151921;
+      border: 1px solid #262c38;
+      border-radius: 6px;
+      padding: 4px;
+    }
+    .ch-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0d1015;
+      border-radius: 5px;
+      padding: 4px 2px;
+      text-align: center;
+    }
+    .ch-letter { font-size: 14px; font-weight: 800; color: var(--cyan); }
+    .ch-letter.r-ch { color: #fbbf24; }
+    .ch-band-info { font-size: 8px; color: var(--muted); margin-top: 2px; }
+
+    .bands-scroll {
+      display: flex;
+      gap: 3px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .band-col {
+      min-width: 28px;
+      background: #0e1116;
+      border: 1px solid #222733;
+      border-radius: 4px;
+      padding: 3px 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .band-db {
+      font-family: monospace;
+      font-size: 8.5px;
+      color: #e5e7eb;
+      height: 12px;
+      line-height: 12px;
+    }
+    .band-db.boost { color: #38bdf8; font-weight: 700; }
+    .band-db.cut { color: #f87171; }
+    .band-slider-box {
+      width: 24px;
+      height: 98px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .band-slider-box::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 1px;
+      background: rgba(255,255,255,0.18);
+      pointer-events: none;
+    }
+    input[type="range"].eq-fader {
+      -webkit-appearance: none;
+      width: 92px;
+      height: 18px;
+      background: transparent;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+    input[type="range"].eq-fader::-webkit-slider-runnable-track {
+      height: 3px;
+      background: #050709;
+      border: 1px solid #333b48;
+      border-radius: 2px;
+    }
+    input[type="range"].eq-fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 11px;
+      height: 18px;
+      margin-top: -8px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #4b5563 0%, #ffffff 45%, #ffffff 55%, #4b5563 100%);
+      border: 1px solid #9ca3af;
+    }
+    .band-hz {
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Secondary Panels (Mixer / Media / Dynamics) */
+    .sub-panel { display: none; margin-top: 8px; }
+    .sub-panel.active { display: block; }
+    .decks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 680px) { .decks-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: #12151c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .card-h { font-size: 11px; font-weight: 700; color: var(--cyan); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    video, iframe { width: 100%; height: 145px; background: #000; border: none; border-radius: 6px; margin-top: 6px; }
+    input[type="text"] {
+      background: #1b2029;
+      border: 1px solid #374151;
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      flex: 1;
+    }
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
-<div class="rack-chassis">
-  <div class="rack-header">
-    <div class="brand">LIVIA AUDIO RACK <span>ANDROID 9 API 28 DSP</span></div>
-    <div class="top-actions">
-      <button id="btnPip" onclick="enterPipMode()">Mode PiP</button>
-      <button id="btnLimiter" class="active" onclick="toggleLimiter()">Limiter: ON</button>
-      <button onclick="resetAllFaders()">Reset 0 dB</button>
+<div class="console-wrap">
+  <!-- Header Consol -->
+  <div class="top-bar">
+    <div class="title-block">
+      <div>
+        <span class="sub-tag">DIGITAL SOUND CONSOLE</span>
+        <span class="main-title">Livia EQ 30 Premium</span>
+      </div>
+      <div class="mini-spec" id="miniSpec"></div>
+    </div>
+    <div class="status-lcd" id="dspLcd">DSP Post 30 bands • Limiter ON • API 28</div>
+    <button class="dsp-power-btn" id="btnDspPower" onclick="toggleDspPower()">
+      <span class="led-dot"></span>
+      <span id="dspPowerText">DSP ON</span>
+    </button>
+  </div>
+
+  <!-- Mode Navigation -->
+  <div class="mode-tabs">
+    <button class="mode-btn active" onclick="switchTab('eq', this)">EQ 30 L/R</button>
+    <button class="mode-btn" onclick="switchTab('media', this)">MIXER & MEDIA</button>
+    <button class="mode-btn" onclick="switchTab('dyn', this)">DYNAMICS / LIMITER</button>
+    <button class="mode-btn" onclick="switchTab('presets', this)">PRESETS</button>
+    <button class="mode-btn" onclick="enterPipMode()">MODE PiP</button>
+  </div>
+
+  <!-- TAB 1: 30-BAND L/R CONSOLE -->
+  <div id="tab-eq" class="sub-panel active">
+    <div class="eq-toolbar">
+      <div class="pill-group">
+        <button class="pill-btn" onclick="setVisibleBands(5, this)">EQ 5</button>
+        <button class="pill-btn" onclick="setVisibleBands(10, this)">EQ 10</button>
+        <button class="pill-btn" onclick="setVisibleBands(15, this)">EQ 15</button>
+        <button class="pill-btn active" onclick="setVisibleBands(30, this)">EQ 30</button>
+        <button class="pill-btn" onclick="flatAllEq()">FLAT 0 dB</button>
+      </div>
+      <button class="link-btn" id="btnLinkLR" onclick="toggleLinkLR()">● LINK L/R</button>
+    </div>
+
+    <div class="eq-console-body">
+      <!-- Left Volume -->
+      <div class="side-vol-panel">
+        <div>
+          <div class="vol-title">L VOL</div>
+          <div class="vol-sub">LEFT</div>
+        </div>
+        <div class="vol-fader-box">
+          <div class="side-vu" id="vuLeft"></div>
+          <div class="vol-slider-wrap">
+            <input type="range" class="master-fader" id="faderL" min="0" max="100" value="85" oninput="onMasterLRChange('L', this.value)" />
+          </div>
+        </div>
+        <div class="vol-readout" id="readoutL">+0 dB</div>
+      </div>
+
+      <!-- Center 30-Band L & R -->
+      <div class="eq-rows-container">
+        <div class="eq-channel-row">
+          <div class="ch-badge">
+            <span class="ch-letter">L</span>
+            <span class="ch-band-info" id="badgeL">30 BAND</span>
+          </div>
+          <div class="bands-scroll" id="bandsRowL"></div>
+        </div>
+
+        <div class="eq-channel-row">
+          <div class="ch-badge">
+            <span class="ch-letter r-ch">R</span>
+            <span class="ch-band-info" id="badgeR">30 BAND</span>
+          </div>
+          <div class="bands-scroll" id="bandsRowR"></div>
+        </div>
+      </div>
+
+      <!-- Right Volume -->
+      <div class="side-vol-panel">
+        <div>
+          <div class="vol-title">R VOL</div>
+          <div class="vol-sub">RIGHT</div>
+        </div>
+        <div class="vol-fader-box">
+          <div class="vol-slider-wrap">
+            <input type="range" class="master-fader" id="faderR" min="0" max="100" value="85" oninput="onMasterLRChange('R', this.value)" />
+          </div>
+          <div class="side-vu" id="vuRight"></div>
+        </div>
+        <div class="vol-readout" id="readoutR">+0 dB</div>
+      </div>
     </div>
   </div>
 
-  <!-- 2 Sumber Media: File Lokal + YouTube -->
-  <div class="media-decks">
-    <div class="deck-card">
-      <div class="deck-title"><span>CH 1: PEMUTAR LOKAL (SD CARD / MP3 / MP4)</span><span id="localState">STOP</span></div>
-      <input type="file" id="localFileInput" accept="audio/*,video/*" style="font-size:11px;color:#ccc;width:100%;" />
-      <video id="localPlayer" controls playsinline></video>
+  <!-- TAB 2: MIXER & MEDIA (Lokal + YouTube) -->
+  <div id="tab-media" class="sub-panel">
+    <div class="decks-grid">
+      <div class="card">
+        <div class="card-h"><span>DECK A: FILE LOKAL (SD CARD / MP3 / MP4)</span><span id="localStatus">STOP</span></div>
+        <input type="file" id="localFile" accept="audio/*,video/*" style="font-size:11px;color:#ccc;width:100%;" />
+        <video id="localPlayer" controls playsinline></video>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>DECK B: YOUTUBE / STREAM</span><span id="ytStatus">SIAP</span></div>
+        <div class="row">
+          <input type="text" id="ytInput" placeholder="Tempel link atau ID YouTube..." />
+          <button class="pill-btn active" onclick="loadYoutube()">MUAT</button>
+        </div>
+        <iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
+  </div>
 
-    <div class="deck-card">
-      <div class="deck-title"><span>CH 2: YOUTUBE / STREAM</span><span id="ytState">SIAP</span></div>
+  <!-- TAB 3: DYNAMICS & BRICKWALL LIMITER -->
+  <div id="tab-dyn" class="sub-panel">
+    <div class="card">
+      <div class="card-h"><span>BRICKWALL MASTER LIMITER</span><span id="limDbText">-1.0 dB</span></div>
       <div class="row">
-        <input type="text" id="ytUrlInput" placeholder="Tempel link YouTube atau ID video..." />
-        <button onclick="loadYoutubeVideo()">Muat</button>
-      </div>
-      <iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-    </div>
-  </div>
-
-  <!-- 4-Channel Mixer Console -->
-  <div class="mixer-grid">
-    <div class="channel-strip">
-      <div class="ch-label">CH 1 LOKAL</div>
-      <div class="db-readout" id="db-0">0.0 dB</div>
-      <div class="fader-area">
-        <div class="vu-bar" id="vu-0"></div>
-        <div class="fader-wrap">
-          <input type="range" class="v-fader" min="0" max="100" value="85" oninput="onFaderChange(0, this.value)" />
-        </div>
-      </div>
-      <button id="mute-0" onclick="toggleMute(0)">MUTE</button>
-    </div>
-
-    <div class="channel-strip">
-      <div class="ch-label">CH 2 YOUTUBE</div>
-      <div class="db-readout" id="db-1">0.0 dB</div>
-      <div class="fader-area">
-        <div class="vu-bar" id="vu-1"></div>
-        <div class="fader-wrap">
-          <input type="range" class="v-fader" min="0" max="100" value="85" oninput="onFaderChange(1, this.value)" />
-        </div>
-      </div>
-      <button id="mute-1" onclick="toggleMute(1)">MUTE</button>
-    </div>
-
-    <div class="channel-strip">
-      <div class="ch-label">CH 3 AUX / TONE</div>
-      <div class="db-readout" id="db-2">-6.0 dB</div>
-      <div class="fader-area">
-        <div class="vu-bar" id="vu-2"></div>
-        <div class="fader-wrap">
-          <input type="range" class="v-fader" min="0" max="100" value="70" oninput="onFaderChange(2, this.value)" />
-        </div>
-      </div>
-      <button id="testToneBtn" onclick="toggleTestTone()">TONE</button>
-    </div>
-
-    <div class="channel-strip master">
-      <div class="ch-label">MASTER BUS</div>
-      <div class="db-readout" id="db-3">0.0 dB</div>
-      <div class="fader-area">
-        <div class="vu-bar" id="vu-3"></div>
-        <div class="fader-wrap">
-          <input type="range" class="v-fader" min="0" max="100" value="85" oninput="onFaderChange(3, this.value)" />
-        </div>
-      </div>
-      <button id="mute-3" class="danger" onclick="toggleMute(3)">MUTE ALL</button>
-    </div>
-  </div>
-
-  <!-- 5-Band EQ + Master Limiter (WebAudio + Android DynamicsProcessing) -->
-  <div class="dsp-rack">
-    <div class="dsp-title">
-      <span>DSP EQUALIZER & BRICKWALL LIMITER</span>
-      <span id="dspStatus">WebAudio + Android API 28 Sinkron</span>
-    </div>
-    <div class="eq-grid">
-      <div class="eq-band">
-        <span>60 Hz</span>
-        <input type="range" min="-12" max="12" step="0.5" value="2" oninput="setEqBand(0, 60, this.value)" />
-        <span id="eqVal-0">+2.0 dB</span>
-      </div>
-      <div class="eq-band">
-        <span>250 Hz</span>
-        <input type="range" min="-12" max="12" step="0.5" value="0" oninput="setEqBand(1, 250, this.value)" />
-        <span id="eqVal-1">0.0 dB</span>
-      </div>
-      <div class="eq-band">
-        <span>1 kHz</span>
-        <input type="range" min="-12" max="12" step="0.5" value="1" oninput="setEqBand(2, 1000, this.value)" />
-        <span id="eqVal-2">+1.0 dB</span>
-      </div>
-      <div class="eq-band">
-        <span>4 kHz</span>
-        <input type="range" min="-12" max="12" step="0.5" value="2.5" oninput="setEqBand(3, 4000, this.value)" />
-        <span id="eqVal-3">+2.5 dB</span>
-      </div>
-      <div class="eq-band">
-        <span>12 kHz</span>
-        <input type="range" min="-12" max="12" step="0.5" value="3" oninput="setEqBand(4, 12000, this.value)" />
-        <span id="eqVal-4">+3.0 dB</span>
-      </div>
-      <div class="eq-band">
-        <span>LIMIT (dB)</span>
-        <input type="range" min="-12" max="-0.5" step="0.5" value="-1.0" oninput="setLimiterThreshold(this.value)" />
-        <span id="limVal">-1.0 dB</span>
+        <button class="link-btn" id="btnLimToggle" onclick="toggleLimiter()">LIMITER: ON</button>
+        <input type="range" min="-12" max="-0.5" step="0.5" value="-1.0" style="flex:1;" oninput="setLimiterThresh(this.value)" />
       </div>
     </div>
   </div>
 
-  <div class="status-bar">
-    <span id="bridgeInfo">Bridge: Menunggu Android...</span>
-    <span>PiP & Background Safe</span>
+  <!-- TAB 4: PRESETS -->
+  <div id="tab-presets" class="sub-panel">
+    <div class="card">
+      <div class="card-h"><span>PRESET KARAKTER SUARA</span></div>
+      <div class="pill-group">
+        <button class="pill-btn" onclick="applyPreset('flat')">Flat Reference</button>
+        <button class="pill-btn" onclick="applyPreset('warmvocal')">Warm Thick Vocal</button>
+        <button class="pill-btn" onclick="applyPreset('liveclarity')">Wide Live Clarity</button>
+        <button class="pill-btn" onclick="applyPreset('subpunch')">Sub & Punch Bass</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
+  const FREQS = [
+    25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200,
+    250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
+    2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
+  ];
+  const LABELS = [
+    "25","31","40","50","63","80","100","125","160","200",
+    "250","315","400","500","630","800","1k","1.3k","1.6k","2k",
+    "2.5k","3.2k","4k","5k","6.3k","8k","10k","12.5k","16k","20k"
+  ];
+
   const state = {
-    faders: [85, 85, 70, 85],
-    mutes: [false, false, false, false],
+    dspOn: true,
+    linkLR: true,
+    visibleBands: 30,
+    eqL: new Array(30).fill(0),
+    eqR: new Array(30).fill(0),
+    volL: 85,
+    volR: 85,
     limiterOn: true,
-    limiterThresh: -1.0,
-    eqGains: [2, 0, 1, 2.5, 3],
-    toneRunning: false
+    limiterThresh: -1.0
   };
 
   let audioCtx = null;
-  let localSource = null;
-  let chGains = [];
-  let eqFilters = [];
-  let masterLimiter = null;
-  let masterAnalyser = null;
-  let toneOsc = null;
+  let filtersL = [], filtersR = [];
+  let gainNodeL = null, gainNodeR = null;
+  let limiterNode = null, analyserNode = null;
 
-  // Bangun 14 segmen LED VU per channel
-  for (let ch = 0; ch < 4; ch++) {
-    const bar = document.getElementById(`vu-${ch}`);
-    for (let i = 0; i < 14; i++) {
-      const seg = document.createElement('div');
-      seg.className = 'vu-seg';
-      bar.appendChild(seg);
-    }
+  function buildUi() {
+    // Mini Spectrum Header
+    const spec = document.getElementById('miniSpec');
+    for (let i = 0; i < 8; i++) spec.appendChild(document.createElement('span'));
+
+    // Side LED VU Bars (22 segmen)
+    ['vuLeft', 'vuRight'].forEach(id => {
+      const el = document.getElementById(id);
+      for (let i = 0; i < 22; i++) {
+        const s = document.createElement('div');
+        s.className = 'vu-seg';
+        el.appendChild(s);
+      }
+    });
+
+    // 30 Band Sliders untuk L (ch 0) & R (ch 1)
+    ['L', 'R'].forEach(ch => {
+      const container = document.getElementById(`bandsRow${ch}`);
+      FREQS.forEach((hz, idx) => {
+        const col = document.createElement('div');
+        col.className = 'band-col';
+        col.dataset.bandIdx = idx;
+        col.innerHTML = `
+          <div class="band-db" id="val-${ch}-${idx}">0</div>
+          <div class="band-slider-box">
+            <input type="range" class="eq-fader" id="sl-${ch}-${idx}" min="-12" max="12" step="0.1" value="0"
+              oninput="onEqSlider('${ch}', ${idx}, this.value)" />
+          </div>
+          <div class="band-hz">${LABELS[idx]}</div>
+        `;
+        container.appendChild(col);
+      });
+    });
   }
 
-  function sliderToDb(val) {
-    if (val <= 0) return -60;
-    // 85 = 0 dB, 100 = +6 dB, 0 = -60 dB
-    if (val >= 85) return ((val - 85) / 15) * 6;
-    return ((val - 85) / 85) * 60;
-  }
-
-  function dbToLinear(db) {
-    if (db <= -59.5) return 0;
-    return Math.pow(10, db / 20);
-  }
-
-  function initWebAudio() {
+  function initAudioEngine() {
     if (audioCtx) {
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return;
     }
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AudioContextClass();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
 
-    const freqs = [60, 250, 1000, 4000, 12000];
-    eqFilters = freqs.map((f, idx) => {
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = idx === 0 ? 'lowshelf' : (idx === 4 ? 'highshelf' : 'peaking');
-      filter.frequency.value = f;
-      filter.Q.value = 1.1;
-      filter.gain.value = state.eqGains[idx];
-      return filter;
+    const splitter = audioCtx.createChannelSplitter(2);
+    const merger = audioCtx.createChannelMerger(2);
+
+    filtersL = FREQS.map((f, i) => {
+      const bq = audioCtx.createBiquadFilter();
+      bq.type = i === 0 ? 'lowshelf' : (i === 29 ? 'highshelf' : 'peaking');
+      bq.frequency.value = f;
+      bq.Q.value = 4.3;
+      return bq;
+    });
+    filtersR = FREQS.map((f, i) => {
+      const bq = audioCtx.createBiquadFilter();
+      bq.type = i === 0 ? 'lowshelf' : (i === 29 ? 'highshelf' : 'peaking');
+      bq.frequency.value = f;
+      bq.Q.value = 4.3;
+      return bq;
     });
 
-    masterLimiter = audioCtx.createDynamicsCompressor();
-    masterLimiter.threshold.value = state.limiterThresh;
-    masterLimiter.knee.value = 0;
-    masterLimiter.ratio.value = 20;
-    masterLimiter.attack.value = 0.002;
-    masterLimiter.release.value = 0.08;
+    gainNodeL = audioCtx.createGain();
+    gainNodeR = audioCtx.createGain();
 
-    masterAnalyser = audioCtx.createAnalyser();
-    masterAnalyser.fftSize = 256;
+    limiterNode = audioCtx.createDynamicsCompressor();
+    limiterNode.threshold.value = state.limiterThresh;
+    limiterNode.knee.value = 0;
+    limiterNode.ratio.value = 20;
+    limiterNode.attack.value = 0.002;
+    limiterNode.release.value = 0.08;
 
-    for (let i = 0; i < 4; i++) {
-      const g = audioCtx.createGain();
-      chGains.push(g);
-    }
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = 256;
 
-    // Hubungkan Ch 0, 1, 2 -> Master Gain (Ch 3) -> EQ -> Limiter -> Analyser -> Destination
-    chGains[0].connect(chGains[3]);
-    chGains[1].connect(chGains[3]);
-    chGains[2].connect(chGains[3]);
-
-    let nodeChain = chGains[3];
-    eqFilters.forEach(f => {
-      nodeChain.connect(f);
-      nodeChain = f;
+    // Chain L
+    let curL = splitter;
+    filtersL.forEach((f, idx) => {
+      if (idx === 0) curL.connect(f, 0);
+      else curL.connect(f);
+      curL = f;
     });
-    nodeChain.connect(masterLimiter);
-    masterLimiter.connect(masterAnalyser);
-    masterAnalyser.connect(audioCtx.destination);
+    curL.connect(gainNodeL);
+    gainNodeL.connect(merger, 0, 0);
+
+    // Chain R
+    let curR = splitter;
+    filtersR.forEach((f, idx) => {
+      if (idx === 0) curR.connect(f, 1);
+      else curR.connect(f);
+      curR = f;
+    });
+    curR.connect(gainNodeR);
+    gainNodeR.connect(merger, 0, 1);
+
+    merger.connect(limiterNode);
+    limiterNode.connect(analyserNode);
+    analyserNode.connect(audioCtx.destination);
 
     const localEl = document.getElementById('localPlayer');
-    localSource = audioCtx.createMediaElementSource(localEl);
-    localSource.connect(chGains[0]);
+    const src = audioCtx.createMediaElementSource(localEl);
+    src.connect(splitter);
 
-    syncAllGains();
-    startMeterLoop();
+    startMeters();
   }
 
-  function syncAllGains() {
-    for (let i = 0; i < 4; i++) {
-      const db = state.mutes[i] ? -60 : sliderToDb(state.faders[i]);
-      const lin = dbToLinear(db);
-      document.getElementById(`db-${i}`).textContent = state.mutes[i] ? 'MUTE' : `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
-      if (chGains[i] && audioCtx) {
-        chGains[i].gain.setTargetAtTime(lin, audioCtx.currentTime, 0.015);
+  function formatDb(val) {
+    const n = Number(val);
+    if (Math.abs(n) < 0.05) return '0';
+    return (n > 0 ? '+' : '') + (Number.isInteger(n) ? n.toString() : n.toFixed(1));
+  }
+
+  function applyBandValue(ch, idx, db) {
+    const val = Number(db);
+    if (ch === 'L') state.eqL[idx] = val;
+    else state.eqR[idx] = val;
+
+    const sl = document.getElementById(`sl-${ch}-${idx}`);
+    const lbl = document.getElementById(`val-${ch}-${idx}`);
+    if (sl) sl.value = val;
+    if (lbl) {
+      lbl.textContent = formatDb(val);
+      lbl.className = 'band-db' + (val > 0.05 ? ' boost' : (val < -0.05 ? ' cut' : ''));
+    }
+
+    const effDb = state.dspOn ? val : 0;
+    if (audioCtx) {
+      const fNode = ch === 'L' ? filtersL[idx] : filtersR[idx];
+      if (fNode) fNode.gain.setTargetAtTime(effDb, audioCtx.currentTime, 0.015);
+    }
+    if (window.AndroidMixer) {
+      window.AndroidMixer.setEqBandChannel(ch === 'L' ? 0 : 1, idx, effDb);
+    }
+  }
+
+  function onEqSlider(ch, idx, val) {
+    initAudioEngine();
+    applyBandValue(ch, idx, val);
+    if (state.linkLR) {
+      applyBandValue(ch === 'L' ? 'R' : 'L', idx, val);
+    }
+  }
+
+  function sliderToDb(v) {
+    if (v <= 0) return -60;
+    if (v >= 85) return ((v - 85) / 15) * 6;
+    return ((v - 85) / 85) * 60;
+  }
+
+  function onMasterLRChange(ch, val) {
+    initAudioEngine();
+    const num = Number(val);
+    if (ch === 'L') state.volL = num;
+    else state.volR = num;
+
+    const db = sliderToDb(num);
+    const lin = db <= -59 ? 0 : Math.pow(10, db / 20);
+    document.getElementById(`readout${ch}`).textContent = `${db >= 0 ? '+' : ''}${Math.round(db)} dB`;
+
+    if (audioCtx) {
+      const g = ch === 'L' ? gainNodeL : gainNodeR;
+      if (g) g.gain.setTargetAtTime(lin, audioCtx.currentTime, 0.015);
+    }
+
+    if (state.linkLR) {
+      const other = ch === 'L' ? 'R' : 'L';
+      if ((other === 'L' ? state.volL : state.volR) !== num) {
+        document.getElementById(`fader${other}`).value = num;
+        onMasterLRChange(other, num);
+        return;
       }
     }
-    // Sinkronkan Master Gain ke Android Native Bridge
+
     if (window.AndroidMixer) {
-      const masterLin = state.mutes[3] ? 0 : dbToLinear(sliderToDb(state.faders[3]));
-      window.AndroidMixer.setMasterGain(masterLin);
+      const avgLin = Math.min(1, ((state.volL + state.volR) / 2) / 100);
+      window.AndroidMixer.setMasterGain(avgLin);
     }
   }
 
-  function onFaderChange(ch, val) {
-    initWebAudio();
-    state.faders[ch] = Number(val);
-    syncAllGains();
-  }
-
-  function toggleMute(ch) {
-    initWebAudio();
-    state.mutes[ch] = !state.mutes[ch];
-    const btn = document.getElementById(`mute-${ch}`);
-    if (btn) btn.classList.toggle('active', state.mutes[ch]);
-    syncAllGains();
-  }
-
-  function setEqBand(idx, freq, val) {
-    initWebAudio();
-    const db = Number(val);
-    state.eqGains[idx] = db;
-    document.getElementById(`eqVal-${idx}`).textContent = `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
-    if (eqFilters[idx] && audioCtx) {
-      eqFilters[idx].gain.setTargetAtTime(db, audioCtx.currentTime, 0.02);
-    }
-    if (window.AndroidMixer) {
-      window.AndroidMixer.setEqBand(idx, db);
+  function toggleLinkLR() {
+    state.linkLR = !state.linkLR;
+    const btn = document.getElementById('btnLinkLR');
+    btn.classList.toggle('unlinked', !state.linkLR);
+    btn.textContent = state.linkLR ? '● LINK L/R' : '○ SPLIT L/R';
+    if (state.linkLR) {
+      state.eqL.forEach((v, i) => applyBandValue('R', i, v));
     }
   }
 
-  function setLimiterThreshold(val) {
-    initWebAudio();
-    const db = Number(val);
-    state.limiterThresh = db;
-    document.getElementById('limVal').textContent = `${db.toFixed(1)} dB`;
-    if (masterLimiter && audioCtx) {
-      masterLimiter.threshold.setTargetAtTime(state.limiterOn ? db : 0, audioCtx.currentTime, 0.02);
+  function toggleDspPower() {
+    state.dspOn = !state.dspOn;
+    const btn = document.getElementById('btnDspPower');
+    btn.classList.toggle('off', !state.dspOn);
+    document.getElementById('dspPowerText').textContent = state.dspOn ? 'DSP ON' : 'BYPASS';
+    state.eqL.forEach((v, i) => applyBandValue('L', i, v));
+    state.eqR.forEach((v, i) => applyBandValue('R', i, v));
+    if (window.AndroidMixer) window.AndroidMixer.setDspEnabled(state.dspOn);
+  }
+
+  function setVisibleBands(count, btnEl) {
+    state.visibleBands = count;
+    document.querySelectorAll('.eq-toolbar .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    document.getElementById('badgeL').textContent = `${count} BAND`;
+    document.getElementById('badgeR').textContent = `${count} BAND`;
+
+    const step = Math.floor(30 / count);
+    document.querySelectorAll('.band-col').forEach(col => {
+      const idx = Number(col.dataset.bandIdx);
+      col.style.display = (count === 30 || idx % step === 0) ? 'flex' : 'none';
+    });
+  }
+
+  function flatAllEq() {
+    for (let i = 0; i < 30; i++) {
+      applyBandValue('L', i, 0);
+      applyBandValue('R', i, 0);
     }
-    if (window.AndroidMixer) {
-      window.AndroidMixer.setLimiter(state.limiterOn, db);
+  }
+
+  function applyPreset(name) {
+    initAudioEngine();
+    let curve = new Array(30).fill(0);
+    if (name === 'warmvocal') {
+      curve = [2, 2.5, 3, 2.5, 1.5, 0.5, 0, -0.5, 0, 1, 1.5, 2, 2.5, 2, 1.5, 1, 1.5, 2, 2.5, 2.5, 2, 1.5, 1, 1.5, 2, 2.5, 2, 1.5, 1, 0.5];
+    } else if (name === 'liveclarity') {
+      curve = [3, 3.5, 3, 2, 1, 0, -1, -1.5, -1, 0, 0.5, 1, 1, 1.5, 1, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 3.5, 3, 2.5, 3, 3.5, 3, 2.5, 2];
+    } else if (name === 'subpunch') {
+      curve = [4.5, 5, 4.5, 3.5, 2, 0.5, -1, -1.5, -1, 0, 0.5, 0.5, 0, 0, 0.5, 1, 1, 1.5, 2, 2, 2.5, 2.5, 2, 2, 2.5, 3, 2.5, 2, 1.5, 1];
     }
+    curve.forEach((v, i) => {
+      applyBandValue('L', i, v);
+      applyBandValue('R', i, v);
+    });
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${name}`).classList.add('active');
+    btn.classList.add('active');
   }
 
   function toggleLimiter() {
-    initWebAudio();
     state.limiterOn = !state.limiterOn;
-    const btn = document.getElementById('btnLimiter');
-    btn.textContent = `Limiter: ${state.limiterOn ? 'ON' : 'OFF'}`;
-    btn.classList.toggle('active', state.limiterOn);
-    setLimiterThreshold(state.limiterThresh);
+    document.getElementById('btnLimToggle').textContent = `LIMITER: ${state.limiterOn ? 'ON' : 'OFF'}`;
+    if (limiterNode && audioCtx) {
+      limiterNode.threshold.setTargetAtTime(state.limiterOn ? state.limiterThresh : 0, audioCtx.currentTime, 0.02);
+    }
+    if (window.AndroidMixer) window.AndroidMixer.setLimiter(state.limiterOn, state.limiterThresh);
   }
 
-  function resetAllFaders() {
-    state.faders = [85, 85, 70, 85];
-    state.mutes = [false, false, false, false];
-    document.querySelectorAll('.v-fader').forEach((el, i) => el.value = state.faders[i]);
-    syncAllGains();
+  function setLimiterThresh(val) {
+    state.limiterThresh = Number(val);
+    document.getElementById('limDbText').textContent = `${state.limiterThresh.toFixed(1)} dB`;
+    if (limiterNode && audioCtx && state.limiterOn) {
+      limiterNode.threshold.setTargetAtTime(state.limiterThresh, audioCtx.currentTime, 0.02);
+    }
+    if (window.AndroidMixer) window.AndroidMixer.setLimiter(state.limiterOn, state.limiterThresh);
   }
 
-  // Pemutar File Lokal
-  document.getElementById('localFileInput').addEventListener('change', function (e) {
+  document.getElementById('localFile').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
-    initWebAudio();
-    const player = document.getElementById('localPlayer');
-    player.src = URL.createObjectURL(file);
-    player.play();
-    document.getElementById('localState').textContent = 'PLAY';
+    initAudioEngine();
+    const p = document.getElementById('localPlayer');
+    p.src = URL.createObjectURL(file);
+    p.play();
+    document.getElementById('localStatus').textContent = 'PLAY';
     if (window.AndroidMixer) window.AndroidMixer.setPlayingState(true);
   });
 
-  // Pemutar YouTube Embed
-  function loadYoutubeVideo() {
-    const raw = document.getElementById('ytUrlInput').value.trim();
+  function loadYoutube() {
+    const raw = document.getElementById('ytInput').value.trim();
     if (!raw) return;
     let id = raw;
-    const match = raw.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
-    if (match && match[1]) id = match[1];
-    const frame = document.getElementById('ytFrame');
-    frame.src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&enablejsapi=1`;
-    document.getElementById('ytState').textContent = 'AKTIF';
+    const m = raw.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+    if (m && m[1]) id = m[1];
+    document.getElementById('ytFrame').src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1`;
+    document.getElementById('ytStatus').textContent = 'AKTIF';
     if (window.AndroidMixer) window.AndroidMixer.setPlayingState(true);
   }
 
-  // Test Tone CH 3 untuk kalibrasi mixer & limiter
-  function toggleTestTone() {
-    initWebAudio();
-    const btn = document.getElementById('testToneBtn');
-    if (!state.toneRunning) {
-      toneOsc = audioCtx.createOscillator();
-      toneOsc.type = 'sine';
-      toneOsc.frequency.value = 110;
-      toneOsc.connect(chGains[2]);
-      toneOsc.start();
-      state.toneRunning = true;
-      btn.classList.add('active');
-    } else {
-      if (toneOsc) { toneOsc.stop(); toneOsc.disconnect(); toneOsc = null; }
-      state.toneRunning = false;
-      btn.classList.remove('active');
+  function startMeters() {
+    const buf = new Uint8Array(analyserNode.frequencyBinCount);
+    const specBars = document.getElementById('miniSpec').children;
+    function loop() {
+      analyserNode.getByteFrequencyData(buf);
+      let sum = 0;
+      for (let i = 0; i < 40; i++) sum += buf[i];
+      const avg = sum / 40 / 255;
+
+      for (let i = 0; i < specBars.length; i++) {
+        specBars[i].style.height = Math.max(3, Math.round((buf[i * 3] / 255) * 18)) + 'px';
+      }
+
+      const litL = Math.min(22, Math.round(avg * 26 * (state.volL / 85)));
+      const litR = Math.min(22, Math.round(avg * 26 * (state.volR / 85)));
+
+      renderSideVu('vuLeft', litL);
+      renderSideVu('vuRight', litR);
+      requestAnimationFrame(loop);
     }
+    requestAnimationFrame(loop);
   }
 
-  // Animasi LED VU Meter Real-Time
-  function startMeterLoop() {
-    const data = new Uint8Array(masterAnalyser.frequencyBinCount);
-    function update() {
-      masterAnalyser.getByteTimeDomainData(data);
-      let peak = 0;
-      for (let i = 0; i < data.length; i++) {
-        const v = Math.abs(data[i] - 128) / 128;
-        if (v > peak) peak = v;
+  function renderSideVu(id, lit) {
+    const segs = document.getElementById(id).children;
+    for (let i = 0; i < 22; i++) {
+      segs[i].className = 'vu-seg';
+      if (i < lit) {
+        if (i >= 19) segs[i].classList.add('r');
+        else if (i >= 14) segs[i].classList.add('y');
+        else segs[i].classList.add('g');
       }
-      const masterLevel = Math.min(14, Math.round(peak * 22));
-      for (let ch = 0; ch < 4; ch++) {
-        const gainRatio = state.mutes[ch] ? 0 : (state.faders[ch] / 100);
-        const lit = ch === 3 ? masterLevel : Math.round(masterLevel * gainRatio);
-        const segs = document.getElementById(`vu-${ch}`).children;
-        for (let s = 0; s < 14; s++) {
-          segs[s].className = 'vu-seg';
-          if (s < lit) {
-            if (s >= 12) segs[s].classList.add('on-red');
-            else if (s >= 9) segs[s].classList.add('on-yellow');
-            else segs[s].classList.add('on-green');
-          }
-        }
-      }
-      requestAnimationFrame(update);
     }
-    requestAnimationFrame(update);
   }
 
   function enterPipMode() {
-    if (window.AndroidMixer) {
-      window.AndroidMixer.enterPip();
-    }
+    if (window.AndroidMixer) window.AndroidMixer.enterPip();
   }
 
-  // Dipanggil dari Java saat masuk / keluar mode PiP agar state & DSP tetap sinkron
   window.onAndroidPipChanged = function(isPip) {
-    document.querySelector('.dsp-rack').style.display = isPip ? 'none' : 'block';
-    document.querySelector('.mixer-grid').style.display = isPip ? 'none' : 'grid';
-    if (!isPip) {
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      syncAllGains();
-    }
+    document.querySelector('.eq-console-body').style.display = isPip ? 'none' : 'grid';
+    document.querySelector('.eq-toolbar').style.display = isPip ? 'none' : 'flex';
+    if (!isPip && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   };
 
-  window.addEventListener('load', () => {
-    syncAllGains();
-    if (window.AndroidMixer) {
-      document.getElementById('bridgeInfo').textContent = 'Bridge: Android API 28 Aktif';
-    }
-  });
+  buildUi();
 </script>
 </body>
 </html>
