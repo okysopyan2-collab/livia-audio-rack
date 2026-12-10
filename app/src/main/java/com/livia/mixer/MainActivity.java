@@ -1,7 +1,6 @@
 package com.livia.mixer;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -16,14 +15,21 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends Activity {
+public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private DynamicsProcessing dynamicsProcessing;
     private AudioManager audioManager;
     private int currentSessionId = 0;
     private boolean isPlayingMedia = false;
+
+    private static final float[] FREQS_30 = new float[]{
+            25f, 31.5f, 40f, 50f, 63f, 80f, 100f, 125f, 160f, 200f,
+            250f, 315f, 400f, 500f, 630f, 800f, 1000f, 1250f, 1600f, 2000f,
+            2500f, 3150f, 4000f, 5000f, 6300f, 8000f, 10000f, 12500f, 16000f, 20000f
+    };
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -71,36 +77,26 @@ public class MainActivity extends Activity {
 
             int variant = DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION;
             int channelCount = 2;
-            int preEqBands = 0;
-            int mbcBands = 0;
-            int postEqBands = 5;
+            int postEqBands = FREQS_30.length;
 
             DynamicsProcessing.Config.Builder builder = new DynamicsProcessing.Config.Builder(
                     variant,
                     channelCount,
-                    false, preEqBands,
-                    false, mbcBands,
+                    false, 0,
+                    false, 0,
                     true, postEqBands,
                     true
             );
 
-            float[] freqs = new float[]{60f, 250f, 1000f, 4000f, 12000f};
             DynamicsProcessing.Eq postEq = new DynamicsProcessing.Eq(true, true, postEqBands);
             for (int i = 0; i < postEqBands; i++) {
-                DynamicsProcessing.EqBand band = new DynamicsProcessing.EqBand(true, freqs[i], 0f);
+                DynamicsProcessing.EqBand band = new DynamicsProcessing.EqBand(true, FREQS_30[i], 0f);
                 postEq.setBand(i, band);
             }
             builder.setPostEqAllChannelsTo(postEq);
 
             DynamicsProcessing.Limiter limiter = new DynamicsProcessing.Limiter(
-                    true,
-                    true,
-                    0,
-                    2.0f,
-                    80.0f,
-                    20.0f,
-                    -1.0f,
-                    0.0f
+                    true, true, 0, 2.0f, 80.0f, 20.0f, -1.0f, 0.0f
             );
             builder.setLimiterAllChannelsTo(limiter);
 
@@ -186,6 +182,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setDspEnabled(boolean enabled) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && dynamicsProcessing != null) {
+                try {
+                    dynamicsProcessing.setEnabled(enabled);
+                } catch (Exception ignored) {}
+            }
+        }
+
+        @JavascriptInterface
         public void setMasterGain(float linearGain) {
             if (audioManager == null) return;
             int maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
@@ -194,12 +199,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void setEqBand(int bandIndex, float gainDb) {
+        public void setEqBandChannel(int channel, int bandIndex, float gainDb) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && dynamicsProcessing != null) {
                 try {
-                    DynamicsProcessing.EqBand band = dynamicsProcessing.getPostEqBandByChannelIndex(0, bandIndex);
+                    DynamicsProcessing.EqBand band = dynamicsProcessing.getPostEqBandByChannelIndex(channel, bandIndex);
                     band.setGain(gainDb);
-                    dynamicsProcessing.setPostEqBandAllChannelsTo(bandIndex, band);
+                    dynamicsProcessing.setPostEqBandByChannelIndex(channel, bandIndex, band);
                 } catch (Exception ignored) {}
             }
         }
