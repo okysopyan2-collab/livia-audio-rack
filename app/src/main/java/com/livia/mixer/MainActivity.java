@@ -1,6 +1,7 @@
 package com.livia.mixer;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -15,9 +16,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
 
     private WebView webView;
     private DynamicsProcessing dynamicsProcessing;
@@ -52,7 +52,6 @@ public class MainActivity extends AppCompatActivity {
 
         webView.addJavascriptInterface(new MixerBridge(), "AndroidMixer");
 
-        // Inisialisasi DynamicsProcessing (API 28 / Android 9)
         if (audioManager != null) {
             currentSessionId = audioManager.generateAudioSessionId();
         }
@@ -82,7 +81,7 @@ public class MainActivity extends AppCompatActivity {
                     false, preEqBands,
                     false, mbcBands,
                     true, postEqBands,
-                    true // Limiter aktif
+                    true
             );
 
             float[] freqs = new float[]{60f, 250f, 1000f, 4000f, 12000f};
@@ -94,14 +93,14 @@ public class MainActivity extends AppCompatActivity {
             builder.setPostEqAllChannelsTo(postEq);
 
             DynamicsProcessing.Limiter limiter = new DynamicsProcessing.Limiter(
-                    true,   // inUse
-                    true,   // enabled
-                    0,      // linkGroup
-                    2.0f,   // attackTimeMs
-                    80.0f,  // releaseTimeMs
-                    20.0f,  // ratio (brickwall)
-                    -1.0f,  // thresholdInDb
-                    0.0f    // postGain
+                    true,
+                    true,
+                    0,
+                    2.0f,
+                    80.0f,
+                    20.0f,
+                    -1.0f,
+                    0.0f
             );
             builder.setLimiterAllChannelsTo(limiter);
 
@@ -125,7 +124,6 @@ public class MainActivity extends AppCompatActivity {
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
 
-        // Kirim status PiP ke UI HTML tanpa me-reload WebView
         if (webView != null) {
             webView.evaluateJavascript(
                     "if(window.onAndroidPipChanged) window.onAndroidPipChanged(" + isInPictureInPictureMode + ");",
@@ -134,7 +132,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (!isInPictureInPictureMode) {
-            // Pastikan DSP & audio tetap aktif setelah keluar dari PiP
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 if (dynamicsProcessing == null) {
                     initDynamicsProcessing(currentSessionId);
@@ -160,7 +157,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        // Jangan panggil webView.onPause() saat mode PiP agar audio tetap jalan
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode()) {
             return;
         }
